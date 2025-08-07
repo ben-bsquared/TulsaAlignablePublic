@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendee Directory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple transition for the directory visibility */
+        #directoryContainer.hidden {
+            display: none;
+        }
+        #directoryContainer {
+            transition: opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<div class="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+
+        <!-- Marketing Header -->
+        <div class="text-center mb-4">
+            <h2 class="text-2xl font-bold text-gray-800">Your Exclusive Attendee Directory</h2>
+            <p class="text-gray-600 mt-2">As a thank you for attending, here's a simple way to connect with the professionals you met. Search by name, company, or email.</p>
+        </div>
+
+        <!-- Toggle Button -->
+        <div class="text-center my-6">
+            <button id="toggleButton" class="bg-purple-600 text-white font-semibold py-2 px-5 rounded-lg shadow-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-75 transition-colors">
+                Show Directory
+            </button>
+        </div>
+
+        <!-- Directory Container (Initially Hidden) -->
+        <div id="directoryContainer" class="hidden">
+            <!-- Search Input -->
+            <div class="mb-6">
+                <input type="text" id="searchInput" placeholder="Search for a contact..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 transition-shadow">
+            </div>
+
+            <!-- Contacts Grid -->
+            <div id="contactsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Contact cards will be injected here by JavaScript -->
+            </div>
+            <p id="noResults" class="text-center text-gray-500 mt-8 hidden">No contacts found.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- DATA ---
+    // The list of contacts provided.
+    const contacts = [
+        { name: "Alex Pace", email: "alex.pace@nextupperformance.com", company: "Next Up Performance", phone: "216-650-2073" },
+        { name: "James Herbert", email: "jherbert@focalpointcoaching.com", company: "Focal Point Coaching", phone: "918-384-8809" },
+        { name: "Chad Clayton", email: "chad@clayton-creative.com", company: "Clayton Creative", phone: "918-876-2895" },
+        { name: "Justin Dine", email: "Justin@Home-Champion.com", company: "Home Champion", phone: "918-430-4114" },
+        { name: "Shannon O'Brien", email: "shannon@kamadeyle.com", company: "Kamadeyle Solutions", phone: "918-229-2837" },
+        { name: "Michelle Wallace", email: "cwallace1@arvest.com", company: "Arvest", phone: "918-384-2704" },
+        { name: "Anne Gardner", email: "anne.legalshield@att.net", company: "LegalShield", phone: "918-852-0333" },
+        { name: "Ben Baldwin", email: "ben@bsquaredsolutions.net", company: "BSquared Solutions", phone: "620-778-6044" },
+        { name: "Del Boeskool", email: "d.boeskool@thecabinetladies.com", company: "The Cabinet Ladies", phone: "918-995-4930" },
+        { name: "JoAnna L Reynolds", email: "jojoreynolds47@gmail.com", company: "Looking For Help???", phone: "918-804-6225" },
+        { name: "Danielle Alexander", email: "dalexander@bluecrestfa.com", company: "Bluecrest Financial Alliances", phone: "918-262-5328" },
+        { name: "Julian Zavala", email: "julian.zavala@actionexteriors.com", company: "Action Exteriors", phone: "918-936-0857" },
+        { name: "Devon Boyce", email: "devon.boyce@actionexteriors.com", company: "Action exteriors", phone: "918-565-5711" },
+        { name: "Jessica McKittrick", email: "jessica.mckittrick@bachamber.com", company: "BA Chamber", phone: "918-704-1371" },
+        { name: "Teresa Frankenstein", email: "tfrankenstein@atwork.com", company: "@ Work", phone: "417-717-8520" },
+        { name: "Jeff Olson", email: "Gobiginlife@yahoo.com", company: "Future state Franchise Consulting", phone: "335-239-978" },
+        { name: "Jessy Dickerson", email: "jdickerson@basoccer.club", company: "Broken Arrow Soccer Club", phone: "918-258-5770" },
+        { name: "Morgan Guernsey", email: "tulsarallypt@gmail.com", company: "Rally Physical Therapy", phone: "918-606-2473" },
+        { name: "Tanisha Scott", email: "girlztalk14@gmail.com", company: "Grace Unveiled Ministries", phone: "918-640-3507" }
+    ];
+
+    // --- DOM ELEMENTS ---
+    const contactsGrid = document.getElementById('contactsGrid');
+    const searchInput = document.getElementById('searchInput');
+    const noResults = document.getElementById('noResults');
+    const toggleButton = document.getElementById('toggleButton');
+    const directoryContainer = document.getElementById('directoryContainer');
+
+    // --- FUNCTIONS ---
+
+    /**
+     * Renders a list of contacts to the grid.
+     * @param {Array} contactList - The array of contact objects to display.
+     */
+    function displayContacts(contactList) {
+        contactsGrid.innerHTML = ''; // Clear existing contacts
+        if (contactList.length === 0) {
+            noResults.classList.remove('hidden');
+        } else {
+            noResults.classList.add('hidden');
+        }
+
+        contactList.forEach(contact => {
+            const card = `
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 flex flex-col transition-transform transform hover:scale-105 hover:shadow-lg">
+                        <h3 class="text-lg font-bold text-purple-700">${contact.name}</h3>
+                        <p class="text-gray-700 font-medium">${contact.company}</p>
+                        <div class="mt-4 space-y-2 text-sm">
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 text-gray-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                <a href="mailto:${contact.email}" class="text-purple-600 hover:underline break-all">${contact.email}</a>
+                            </div>
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 text-gray-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                                <a href="tel:${contact.phone}" class="text-purple-600 hover:underline">${contact.phone}</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            contactsGrid.innerHTML += card;
+        });
+    }
+
+    /**
+     * Filters contacts based on the search term.
+     */
+    function handleSearch() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const filteredContacts = contacts.filter(contact => {
+            return (
+                contact.name.toLowerCase().includes(searchTerm) ||
+                contact.company.toLowerCase().includes(searchTerm) ||
+                contact.email.toLowerCase().includes(searchTerm) ||
+                contact.phone.includes(searchTerm)
+            );
+        });
+        displayContacts(filteredContacts);
+    }
+
+    /**
+     * Toggles the visibility of the directory.
+     */
+    function toggleDirectory() {
+        const isHidden = directoryContainer.classList.contains('hidden');
+        if (isHidden) {
+            directoryContainer.classList.remove('hidden');
+            toggleButton.textContent = 'Hide Directory';
+        } else {
+            directoryContainer.classList.add('hidden');
+            toggleButton.textContent = 'Show Directory';
+        }
+    }
+
+    // --- EVENT LISTENERS ---
+    searchInput.addEventListener('input', handleSearch);
+    toggleButton.addEventListener('click', toggleDirectory);
+
+    // --- INITIALIZATION ---
+    // Initially display all contacts when the script loads,
+    // so they are ready when the user toggles the view.
+    displayContacts(contacts);
+
+</script>
+</body>
+</html>
